@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FREEVERSE STUDIO</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #101214; color: #e4e4e7;
+    font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .app { display: flex; height: 100%; }
+  aside {
+    width: 224px; flex: none; display: flex; flex-direction: column;
+    background: #17191d; border-right: 1px solid #2a3038; padding: 12px;
+  }
+  .brand { padding: 8px 8px 20px; }
+  .brand strong { display: block; letter-spacing: 0.18em; font-size: 13px; font-weight: 600; }
+  .brand span { display: block; letter-spacing: 0.28em; font-size: 10px; color: #71717a; }
+  nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow: auto; }
+  nav button {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    border: 0; border-left: 2px solid transparent; border-radius: 8px;
+    background: transparent; color: #a1a1aa; padding: 8px 12px;
+  }
+  nav button:hover { background: #2a3038; color: #e4e4e7; }
+  nav button[aria-current="page"] { border-left-color: #8e9bab; background: #1e2228; color: #f4f4f5; }
+  .ver { padding: 8px; font-size: 10px; color: #52525b; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 32px; position: sticky; top: 0; background: rgba(16,18,20,.92); }
+  .view { overflow: auto; padding: 0 32px 40px; }
+  .wrap { max-width: 72rem; margin: 0 auto; }
+  .ico { width: 16px; height: 16px; flex: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px;
+    padding: 6px 12px; background: #2a3038; color: #e4e4e7;
+  }
+  .btn:hover { background: #3c4450; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-primary { background: #3f4e5e; color: #fafafa; }
+  .btn-primary:hover { background: #5c6d80; }
+  .btn-danger { color: #f87171; }
+  .input, select.input, textarea.input {
+    width: 100%; border: 1px solid #3c4450; background: #1e2228; border-radius: 8px; padding: 6px 12px; outline: none;
+  }
+  .input:focus { border-color: #8e9bab; }
+  .card { background: #17191d; border: 1px solid rgba(60,68,80,.6); border-radius: 12px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 12px; font-size: 14px; font-weight: 500; color: #d4d4d8; }
+  .sub { margin: 4px 0 0; color: #a1a1aa; }
+  .muted { color: #a1a1aa; }
+  .faint { color: #71717a; }
+  .grid3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .grid-rest { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .studios { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 20px; }
+  .studio {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    background: #1e2228; border: 0; border-radius: 8px; padding: 16px 8px;
+  }
+  .studio:hover { background: #2a3038; }
+  .studio .ico { width: 20px; height: 20px; color: #a1a1aa; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
+  .split { border-top: 1px solid #2a3038; }
+  .pad { padding: 20px; }
+  .project { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; }
+  .track { height: 6px; border-radius: 999px; background: #2a3038; }
+  .fill { height: 100%; border-radius: 999px; background: #8e9bab; }
+  .meter { margin-bottom: 12px; }
+  .meter .row { font-size: 12px; color: #a1a1aa; padding: 0 0 4px; }
+  .ok { color: #34d399; }
+  .bad { color: #f87171; }
+  .warn { background: rgba(245,158,11,.1); color: #fde68a; border-radius: 8px; padding: 12px; font-size: 12px; }
+  .alert { display: flex; gap: 12px; align-items: flex-start; border: 1px solid rgba(239,68,68,.3); background: rgba(239,68,68,.1); color: #fca5a5; border-radius: 8px; padding: 12px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 40px 16px; }
+  .spin { width: 16px; height: 16px; border: 2px solid #3c4450; border-top-color: #a1a1aa; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .search { position: relative; margin-bottom: 16px; }
+  .search .ico { position: absolute; left: 12px; top: 8px; color: #71717a; }
+  .search .input { padding-left: 34px; }
+  .notes { position: absolute; right: 32px; top: 52px; width: 320px; padding: 12px; z-index: 20; }
+  .bell { position: relative; }
+  .badge { position: absolute; top: -4px; right: -4px; background: #5c6d80; color: #fafafa; border-radius: 999px; font-size: 10px; padding: 0 4px; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 40; }
+  .overlay.top { place-items: start center; padding-top: 128px; }
+  .dialog { width: min(480px, calc(100% - 32px)); padding: 8px; }
+  .dialog.form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .palette button { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 6px; padding: 8px 12px; }
+  .palette button:hover, .palette button.active { background: #2a3038; }
+  .choice { display: flex; gap: 12px; border: 1px solid #3c4450; border-radius: 8px; padding: 12px; margin-top: 8px; }
+  .choice.on { border-color: #8e9bab; background: #1e2228; }
+  pre { white-space: pre-wrap; max-height: 24rem; overflow: auto; background: #101214; border-radius: 8px; padding: 12px; font-size: 12px; }
+  details summary { cursor: pointer; font-size: 12px; color: #d4d4d8; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .foot { margin-top: 20px; font-size: 12px; color: #71717a; }
+  @media (max-width: 900px) {
+    aside { width: 72px; }
+    .brand span, .brand strong, nav button span, .ver { display: none; }
+    nav button { justify-content: center; padding: 10px; }
+    .grid3, .grid-rest, .pair, .studios { grid-template-columns: 1fr; }
+    .view, .top { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><strong>FREEVERSE</strong><span>STUDIO</span></div>
+    <nav id="nav"></nav>
+    <div class="ver">v0.1.0 · local-first</div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <button class="btn" id="open-palette" type="button">Ctrl+K</button>
+      <button class="btn bell" id="open-notes" type="button" aria-label="Notifications">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="badge" id="badge" hidden></span>
+      </button>
+      <div class="card notes" id="notes" hidden></div>
+    </div>
+    <div class="view"><div class="wrap" id="view"></div></div>
+  </div>
+</div>
+<div id="modal"></div>
+<script>
+const TOKEN = %%FREEVERSE_TOKEN%%;
+const NAV = [
+  { id: "home", label: "Home", icon: "home" },
+  { id: "agents", label: "Agent Desk", icon: "folder", blurb: "Project tasks, local AI workers, and browser handoffs." },
+  { id: "buildzero", label: "BuildZero", icon: "hammer", milestone: 3, blurb: "AI application builder: spec → files → live preview." },
+  { id: "image", label: "Image Studio", icon: "image", milestone: 4, blurb: "Text-to-image and editing through a local ComfyUI." },
+  { id: "3d", label: "3D Studio", icon: "box", milestone: 5, blurb: "Three.js viewport, scene editing, Blender integration." },
+  { id: "audio", label: "Audio Studio", icon: "audio", milestone: 6, blurb: "Whisper transcription and Piper speech synthesis." },
+  { id: "video", label: "Video Studio", icon: "video", milestone: 7, blurb: "Timeline editing and export powered by FFmpeg." },
+  { id: "code", label: "Code Studio", icon: "code", milestone: 8, blurb: "Monaco editor, terminal, Git and a local coding assistant." },
+  { id: "projects", label: "Projects", icon: "folder" },
+  { id: "assets", label: "Asset Library", icon: "library", milestone: 3, blurb: "Shared assets across every workspace." },
+  { id: "models", label: "Model Manager", icon: "cpu" },
+  { id: "settings", label: "Settings", icon: "settings" },
+];
+const KINDS = ["buildzero", "image", "3d", "audio", "video", "code"];
+const PROFILES = [
+  ["light", "Limited hardware: small models, one task at a time."],
+  ["balanced", "Everyday computers."],
+  ["performance", "Powerful hardware with a capable GPU."],
+];
+const ICONS = {
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  hammer: '<path d="m15 12-8.5 8.5a2.12 2.12 0 1 1-3-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  audio: '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+  video: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  library: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+  cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  archive: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+};
+const state = {
+  page: "home",
+  notes: [],
+  showNotes: false,
+  palette: false,
+  paletteQ: "",
+  paletteIndex: 0,
+  modal: false,
+  draft: { name: "", kind: "buildzero", description: "", folder: "", error: "" },
+  home: { loading: true, sys: null, sysError: "", projects: null, projectsError: "", ai: null },
+  projects: { q: "", loading: true, error: "", data: [] },
+  models: { loading: true, error: "", data: null },
+  settings: { loading: true, error: "", profile: "", recommended: "", tools: null },
+  agents: {
+    loading: true, error: "", projects: [], projectId: "", models: [], providers: [], tasks: [],
+    title: "", instructions: "", model: "browser-handoff", drafts: {},
+  },
+};
+let timer = 0;
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+function icon(name) {
+  return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+}
+function navItem(id) { return NAV.find((item) => item.id === id); }
+
+async function api(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(path, {
+      ...options,
+      headers: { "Content-Type": "application/json", ...(TOKEN ? { "X-Freeverse-Token": TOKEN } : {}), ...(options.headers || {}) },
+    });
+  } catch {
+    throw new Error("Cannot reach the local backend.");
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    const detail = body.detail;
+    const message = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((item) => item.msg || "").filter(Boolean).join("; ") : response.statusText;
+    throw new Error(message || "Request failed");
+  }
+  if (response.status === 204) return undefined;
+  return response.json();
+}
+function notify(message, level = "info") {
+  state.notes.unshift({ id: Date.now() + Math.random(), message, level });
+  state.notes = state.notes.slice(0, 30);
+  paintNotes();
+}
+function paintNav() {
+  document.getElementById("nav").innerHTML = NAV.map((item) =>
+    `<button type="button" data-act="goto" data-page="${item.id}" ${state.page === item.id ? 'aria-current="page"' : ""}>${icon(item.icon)}<span>${esc(item.label)}</span></button>`
+  ).join("");
+}
+function paintNotes() {
+  const badge = document.getElementById("badge");
+  badge.hidden = state.notes.length === 0;
+  badge.textContent = String(state.notes.length);
+  const panel = document.getElementById("notes");
+  panel.hidden = !state.showNotes;
+  panel.innerHTML = state.notes.length === 0
+    ? `<div class="faint">No notifications.</div>`
+    : state.notes.map((note) => `<div class="${note.level === "error" ? "bad" : ""}" style="padding:4px 0">${esc(note.message)}</div>`).join("");
+}
+function header(title, sub, action) {
+  return `<div class="head"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div>${action || ""}</div>`;
+}
+function spinner() { return `<div class="spin" role="status" aria-label="Loading"></div>`; }
+function errorBox(message, retry) {
+  return `<div class="alert" role="alert"><div style="flex:1">${esc(message)}</div>${retry ? `<button class="btn" type="button" data-act="${retry}">Retry</button>` : ""}</div>`;
+}
+function empty(title, body) {
+  return `<div class="card empty"><div style="font-weight:500">${esc(title)}</div><div class="muted" style="max-width:28rem">${body}</div></div>`;
+}
+function meter(label, value, detail) {
+  const width = Math.min(100, Math.max(0, Number(value) || 0));
+  return `<div class="meter"><div class="row"><span>${esc(label)}</span><span>${esc(detail)}</span></div><div class="track"><div class="fill" style="width:${width}%"></div></div></div>`;
+}
+function captureFocus() {
+  const el = document.activeElement;
+  if (!el || !document.getElementById("view").contains(el)) return null;
+  return { id: el.id, draft: el.dataset.draft || "", start: "selectionStart" in el ? el.selectionStart : null, end: "selectionEnd" in el ? el.selectionEnd : null };
+}
+function restoreFocus(saved) {
+  if (!saved) return;
+  const next = saved.draft ? document.querySelector(`[data-draft="${CSS.escape(saved.draft)}"]`) : saved.id ? document.getElementById(saved.id) : null;
+  if (!next) return;
+  next.focus();
+  if (saved.start != null && next.setSelectionRange) {
+    try { next.setSelectionRange(saved.start, saved.end); } catch { /* number inputs */ }
+  }
+}
+function renderView() {
+  const saved = captureFocus();
+  document.getElementById("view").innerHTML = viewHtml();
+  restoreFocus(saved);
+}
+function setPage(page) {
+  state.page = page;
+  state.showNotes = false;
+  clearInterval(timer);
+  timer = 0;
+  paintNav();
+  paintNotes();
+  renderView();
+  if (page === "home") { loadHome(); timer = setInterval(loadHome, 3000); }
+  else if (page === "projects") loadProjects();
+  else if (page === "models") { loadModels(); timer = setInterval(loadModels, 8000); }
+  else if (page === "settings") loadSettings();
+  else if (page === "agents") { loadAgents(); timer = setInterval(refreshTasks, 2500); }
+}
+
+function viewHtml() {
+  const page = state.page;
+  if (page === "home") return homeHtml();
+  if (page === "projects") return projectsHtml();
+  if (page === "models") return modelsHtml();
+  if (page === "settings") return settingsHtml();
+  if (page === "agents") return agentsHtml();
+  const item = navItem(page);
+  return `${header(item.label, item.blurb)}
+    <div class="card" style="display:flex;gap:16px;align-items:center;padding:32px">${icon(item.icon)}
+      <div><div style="font-weight:500">Not implemented yet — planned for Milestone ${item.milestone}</div>
+      <div class="muted">This workspace has no working functionality in the current build.</div></div></div>`;
+}
+function homeHtml() {
+  const home = state.home;
+  const recent = home.projectsError ? errorBox(home.projectsError, "reload-home")
+    : !home.projects ? spinner()
+    : home.projects.length === 0 ? empty("No projects yet", "Create your first project to get started. Everything is stored locally.")
+    : `<ul style="list-style:none;margin:0;padding:0">${home.projects.slice(0, 5).map((project, index) =>
+        `<li class="row ${index ? "split" : ""}"><span>${esc(project.name)}</span><span class="faint">${esc(project.kind)} · ${esc((project.updated_at || "").slice(0, 10))}</span></li>`).join("")}</ul>`;
+  const system = home.sysError ? errorBox(home.sysError, "reload-home") : !home.sys ? spinner() : (() => {
+    const s = home.sys;
+    const gpu = s.gpus.length ? s.gpus.map((item) => `${item.name} (${item.vram_mb} MB)`).join(", ") : "none detected — CPU mode";
+    const disk = 100 - (s.disk.free_gb / s.disk.total_gb) * 100;
+    return `${meter("CPU", s.cpu.usage_percent, `${s.cpu.usage_percent}% · ${s.cpu.cores_logical} cores`)}
+      ${meter("RAM", s.ram.used_percent, `${s.ram.available_gb} / ${s.ram.total_gb} GB free`)}
+      ${meter("Disk", disk, `${s.disk.free_gb} GB free`)}
+      <div class="muted" style="font-size:12px">GPU: ${esc(gpu)}</div>
+      <div class="muted" style="font-size:12px;margin-top:8px">Suggested profile: <span style="color:#e4e4e7">${esc(s.recommended_profile)}</span></div>`;
+  })();
+  const studios = NAV.filter((item) => item.milestone && item.id !== "assets").map((item) =>
+    `<button class="studio" type="button" data-act="goto" data-page="${item.id}">${icon(item.icon)}${esc(item.label)}<span class="faint" style="font-size:10px">Milestone ${item.milestone}</span></button>`).join("");
+  const ai = home.ai?.available ? `${home.ai.models.length} model(s) installed in Ollama` : (home.ai?.reason || "Checking…");
+  return `${header("Welcome to FREEVERSE STUDIO", "Create Anything. Build Everything.", `<button class="btn btn-primary" type="button" data-act="new-project">New project</button>`)}
+    <div class="grid3">
+      <section class="card pad"><h2>Recent projects</h2>${home.loading && !home.projects ? spinner() : recent}</section>
+      <section class="card pad"><h2>System</h2>${system}</section>
+      <section class="card studios">${studios}</section>
+    </div>
+    <div class="grid-rest">
+      <section class="card pad"><h2>Local AI</h2><div>${esc(ai)}</div></section>
+      <section class="card pad"><h2>Background tasks</h2><div class="faint">No tasks running.</div></section>
+      <section class="card pad"><h2>Health</h2><div>${home.sysError ? `<span class="bad">Backend unreachable</span>` : `<span class="ok">Backend online</span>`}</div></section>
+    </div>`;
+}
+function projectsHtml() {
+  const box = state.projects;
+  const list = box.loading ? spinner() : box.error ? errorBox(box.error, "reload-projects")
+    : box.data.length === 0 ? empty(box.q ? "No matches" : "No projects yet", box.q ? "Try a different search." : "Use New project (Ctrl+N) to create one.")
+    : `<div class="card">${box.data.map((project) => `<div class="project split"><div><div style="font-weight:500">${esc(project.name)}</div><div class="faint" style="font-size:12px">${esc(project.kind)} · ${esc(project.workspace_path || project.path)}</div></div>
+        <div class="actions">
+          <button class="btn" type="button" title="Duplicate" data-act="duplicate" data-id="${esc(project.id)}">${icon("copy")}</button>
+          <button class="btn" type="button" title="Create backup" data-act="backup" data-id="${esc(project.id)}">${icon("archive")}</button>
+          <button class="btn btn-danger" type="button" title="Delete" data-act="delete" data-id="${esc(project.id)}" data-name="${esc(project.name)}">${icon("trash")}</button>
+        </div></div>`).join("")}</div>`;
+  return `${header("Projects", "All workspaces share one project system. Files live in your local projects folder.")}
+    <div class="search">${icon("search")}<input class="input" id="project-q" aria-label="Search projects" placeholder="Search projects" value="${esc(box.q)}"></div>${list}`;
+}
+function modelsHtml() {
+  const box = state.models;
+  const gb = (bytes) => (bytes / 1024 ** 3).toFixed(2) + " GB";
+  const body = box.loading ? spinner() : box.error ? errorBox(box.error, "reload-models")
+    : !box.data.available ? empty("Ollama not detected", esc(box.data.reason || "") + " Install it, start it, then press Refresh.")
+    : box.data.models.length === 0 ? empty("Ollama is running, no models installed", "Download one with ollama pull; in-app downloads arrive in Milestone 2.")
+    : `<div class="card">${box.data.models.map((model) => `<div class="project split"><span>${esc(model.name)}</span><span class="faint">${esc(gb(model.size_bytes))} · installed (read from Ollama)</span></div>`).join("")}</div>`;
+  return `${header("Model Manager", "Models installed in your local Ollama service. Downloads are never automatic.", `<button class="btn" type="button" data-act="reload-models">Refresh</button>`)}${body}`;
+}
+function settingsHtml() {
+  const box = state.settings;
+  if (box.loading) return spinner();
+  if (box.error) return errorBox(box.error, "reload-settings");
+  const current = box.profile || box.recommended || "balanced";
+  const choices = PROFILES.map(([id, text]) => `<label class="choice ${current === id ? "on" : ""}"><input type="radio" name="profile" value="${id}" ${current === id ? "checked" : ""}><div><div style="font-weight:500;text-transform:capitalize">${id}</div><div class="faint" style="font-size:12px">${esc(text)}</div></div></label>`).join("");
+  const tools = box.tools ? Object.entries(box.tools).map(([name, found]) => `<div class="row"><span>${esc(name)}</span><span class="${found ? "ok" : "faint"}">${found ? "found" : "not found"}</span></div>`).join("") : "";
+  return `${header("Settings", "Everything stays on this computer. No accounts, no telemetry.")}
+    <section class="card pad" style="max-width:36rem"><h2>Operating profile</h2>${choices}
+      ${box.recommended ? `<p class="faint" style="font-size:12px">Recommended for this machine: ${esc(box.recommended)}</p>` : ""}</section>
+    <section class="card pad" style="max-width:36rem;margin-top:16px"><h2>Detected tools</h2>${tools}</section>`;
+}
+function agentsHtml() {
+  const box = state.agents;
+  if (box.loading) return spinner();
+  if (box.error && box.projects.length === 0) return errorBox(box.error, "reload-agents");
+  const local = box.providers.find((item) => item.provider === "ollama");
+  const browser = box.providers.find((item) => item.provider === "chrome_handoff");
+  const project = box.projects.find((item) => item.id === box.projectId);
+  const canRun = box.tasks.some((task) => task.status === "queued" && task.model !== "browser-handoff");
+  const models = [`<option value="browser-handoff" ${box.model === "browser-handoff" ? "selected" : ""}>Manual handoff to a browser AI</option>`]
+    .concat(box.models.map((model) => `<option value="${esc(model.name)}" ${box.model === model.name ? "selected" : ""}>Ollama · ${esc(model.name)}</option>`)).join("");
+  const queue = box.tasks.length === 0 ? empty("No tasks yet", "Add one task at a time. Independent local tasks can be started together; each returns a reviewable patch.")
+    : box.tasks.map((task) => {
+      const handoff = task.model === "browser-handoff";
+      const start = ["queued", "waiting_handoff", "failed"].includes(task.status) && !handoff
+        ? `<button class="btn" type="button" data-act="start-task" data-id="${esc(task.id)}">Start</button>` : "";
+      const download = task.output ? `<button class="btn" type="button" data-act="download-task" data-id="${esc(task.id)}">Download output</button>` : "";
+      const apply = task.status === "needs_review" ? `<button class="btn btn-primary" type="button" data-act="apply-task" data-id="${esc(task.id)}">Apply patch…</button>` : "";
+      const paste = (task.status === "waiting_handoff" || handoff) ? `<div class="stack" style="margin-top:12px"><label class="faint" style="font-size:12px">Paste the other AI’s response here to keep it with this task</label><textarea class="input" rows="4" data-draft="${esc(task.id)}" placeholder="Paste response or proposed diff">${esc(box.drafts[task.id] || "")}</textarea><button class="btn btn-primary" type="button" data-act="save-response" data-id="${esc(task.id)}" ${(box.drafts[task.id] || "").trim() ? "" : "disabled"}>Save response for review</button></div>` : "";
+      return `<article class="card pad"><div class="project" style="padding:0"><div><h3 style="margin:0;font-size:14px">${esc(task.title)}</h3><div class="faint" style="font-size:12px;margin-top:4px">${esc(handoff ? "Browser handoff" : "Ollama · " + task.model)} · ${esc(task.status.replaceAll("_", " "))}</div></div><div class="actions">${start}<button class="btn" type="button" data-act="copy-handoff" data-id="${esc(task.id)}">Copy handoff</button>${download}${apply}</div></div>
+        ${task.error ? `<div class="warn" style="margin-top:12px">${esc(task.error)}</div>` : ""}
+        ${paste}
+        ${task.output ? `<details style="margin-top:12px"><summary>Review AI output</summary><pre>${esc(task.output)}</pre></details>` : ""}
+        <details style="margin-top:12px"><summary class="faint">Task instructions</summary><p class="muted" style="white-space:pre-wrap;font-size:12px">${esc(task.instructions)}</p></details></article>`;
+    }).join("");
+  const body = box.projects.length === 0 ? empty("Create a project first", "Add a project in Projects and optionally point it at an existing software folder.")
+    : `<div class="card pad" style="margin-bottom:20px"><label class="faint" for="agent-project" style="display:block;font-size:12px;margin-bottom:8px">Project</label>
+        <select class="input" id="agent-project">${box.projects.map((item) => `<option value="${esc(item.id)}" ${item.id === box.projectId ? "selected" : ""}>${esc(item.name)}</option>`).join("")}</select>
+        ${project ? `<div class="faint" style="font-size:12px;margin-top:8px;word-break:break-all">AI reads text files from: ${esc(project.workspace_path || project.path)}. Secret files, dependency folders, and symlinks are excluded. The original folder is referenced in place.</div>` : ""}</div>
+      <form class="card pad stack" id="task-form" style="margin-bottom:20px"><h2>Add a task</h2>
+        <input class="input" id="task-title" placeholder="Task title" maxlength="120" required value="${esc(box.title)}">
+        <textarea class="input" id="task-instructions" rows="4" placeholder="Describe what to build, fix, or investigate. Include acceptance criteria." maxlength="5000" required>${esc(box.instructions)}</textarea>
+        <div class="actions"><label class="faint" for="task-model" style="font-size:12px">Worker</label><select class="input" id="task-model" style="max-width:24rem">${models}</select><button class="btn btn-primary" type="submit">Add to queue</button></div></form>
+      <section class="stack"><h2>Work queue · ${box.tasks.length}</h2>${queue}</section>`;
+  return `${header("Agent Desk", "Give AI workers a project and a task. Review the patch before you apply it.", `<button class="btn btn-primary" type="button" data-act="run-queued" ${canRun ? "" : "disabled"}>Run queued tasks</button>`)}
+    <div class="pair">
+      <div class="card pad"><div style="font-weight:500;margin-bottom:4px">Local worker · Ollama</div><div class="${local?.available ? "ok" : "muted"}" style="font-size:12px">${esc(local?.reason || "Checking local AI…")}</div><div class="faint" style="font-size:12px;margin-top:8px">${box.models.length ? `${box.models.length} local model(s) available. Up to two queued tasks can run at once.` : "Install and start Ollama and choose a model, or use manual browser handoff."}</div></div>
+      <div class="card pad"><div style="font-weight:500;margin-bottom:4px">Chrome AI · context handoff</div><div class="muted" style="font-size:12px">${esc(browser?.reason || "Copies project context for a browser AI.")}</div><div class="faint" style="font-size:12px;margin-top:8px">A user-initiated handoff is used; this app does not read browser account credits or control AI websites.</div></div>
+    </div>
+    ${box.error ? `<div style="margin-bottom:16px">${errorBox(box.error)}</div>` : ""}
+    ${body}
+    <p class="foot">Workers receive filtered text files and do not run commands. Applying a patch requires confirmation and a Git repository root; the app backs up changed files first. Browser handoffs may share code with the AI service you choose; cloud credits cannot be measured here, and browser handoffs are manual.</p>`;
+}
+
+async function loadHome() {
+  const [sys, projects, ai] = await Promise.all([
+    api("/api/system").then((value) => ({ ok: true, value })).catch((error) => ({ ok: false, error })),
+    api("/api/projects").then((value) => ({ ok: true, value })).catch((error) => ({ ok: false, error })),
+    api("/api/ai/models").then((value) => ({ ok: true, value })).catch(() => ({ ok: true, value: null })),
+  ]);
+  if (state.page !== "home") return;
+  state.home.loading = false;
+  state.home.sys = sys.ok ? sys.value : state.home.sys;
+  state.home.sysError = sys.ok ? "" : sys.error.message;
+  state.home.projects = projects.ok ? projects.value : state.home.projects;
+  state.home.projectsError = projects.ok ? "" : projects.error.message;
+  if (ai.ok) state.home.ai = ai.value;
+  renderView();
+}
+async function loadProjects() {
+  state.projects.loading = true;
+  try {
+    const query = state.projects.q ? `?q=${encodeURIComponent(state.projects.q)}` : "";
+    state.projects.data = await api("/api/projects" + query);
+    state.projects.error = "";
+  } catch (error) { state.projects.error = error.message; }
+  state.projects.loading = false;
+  if (state.page === "projects") renderView();
+}
+async function loadModels() {
+  try {
+    state.models.data = await api("/api/ai/models");
+    state.models.error = "";
+  } catch (error) { state.models.error = error.message; }
+  state.models.loading = false;
+  if (state.page === "models") renderView();
+}
+async function loadSettings() {
+  try {
+    const [settings, system] = await Promise.all([api("/api/settings"), api("/api/system").catch(() => null)]);
+    state.settings.profile = settings.profile || "";
+    state.settings.recommended = system?.recommended_profile || "";
+    state.settings.tools = system?.tools || null;
+    state.settings.error = "";
+  } catch (error) { state.settings.error = error.message; }
+  state.settings.loading = false;
+  if (state.page === "settings") renderView();
+}
+async function loadAgents() {
+  try {
+    const [projects, ai, providers] = await Promise.all([api("/api/projects"), api("/api/ai/models"), api("/api/ai/providers")]);
+    state.agents.projects = projects;
+    if (!projects.some((item) => item.id === state.agents.projectId)) state.agents.projectId = projects[0]?.id || "";
+    state.agents.models = ai.models || [];
+    state.agents.providers = providers.providers || [];
+    if (state.agents.model === "browser-handoff" && ai.models?.[0]) state.agents.model = ai.models[0].name;
+    state.agents.error = "";
+  } catch (error) { state.agents.error = error.message; }
+  state.agents.loading = false;
+  await refreshTasks();
+}
+async function refreshTasks() {
+  if (state.page !== "agents") return;
+  if (!state.agents.projectId) { state.agents.tasks = []; renderView(); return; }
+  try { state.agents.tasks = await api(`/api/projects/${state.agents.projectId}/tasks`); state.agents.error = ""; }
+  catch (error) { state.agents.error = error.message; }
+  if (state.page === "agents") renderView();
+}
+function openNew() {
+  state.modal = true;
+  state.draft = { name: "", kind: "buildzero", description: "", folder: "", error: "" };
+  renderModal();
+}
+function renderModal() {
+  const root = document.getElementById("modal");
+  if (!state.modal) { root.innerHTML = ""; return; }
+  const draft = state.draft;
+  root.innerHTML = `<div class="overlay" data-act="close-modal"><form class="card dialog form" id="new-project" role="dialog" aria-label="New project">
+    <h2>New project</h2>
+    <input class="input" id="new-name" placeholder="Project name" value="${esc(draft.name)}" autofocus>
+    <select class="input" id="new-kind">${KINDS.map((kind) => `<option ${draft.kind === kind ? "selected" : ""}>${kind}</option>`).join("")}</select>
+    <textarea class="input" id="new-desc" rows="3" placeholder="Description (optional)">${esc(draft.description)}</textarea>
+    <div><label class="faint" style="font-size:12px">Existing software folder (optional)</label>
+      <input class="input" id="new-folder" style="margin-top:4px" placeholder="C:\\Users\\you\\Projects\\my-app" value="${esc(draft.folder)}">
+      <p class="faint" style="font-size:11px">The AI reads text files from this folder. It only suggests a patch; it does not edit your files.</p></div>
+    ${draft.error ? errorBox(draft.error) : ""}
+    <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn btn-primary" type="submit" ${draft.name.trim() ? "" : "disabled"}>Create</button></div>
+  </form></div>`;
+}
+function commands() {
+  const items = [{ label: "New project", run: "new" }].concat(NAV.map((item) => ({ label: `Go to ${item.label}`, run: item.id })));
+  const query = state.paletteQ.toLowerCase();
+  return items.filter((item) => item.label.toLowerCase().includes(query));
+}
+function renderPalette() {
+  const root = document.getElementById("modal");
+  if (state.modal || !state.palette) { if (!state.modal && !state.palette) root.innerHTML = ""; return; }
+  const items = commands();
+  root.innerHTML = `<div class="overlay top" data-act="close-palette"><div class="card dialog palette" role="dialog" aria-label="Command palette">
+    <input class="input" id="palette-q" placeholder="Type a command…" value="${esc(state.paletteQ)}" style="margin-bottom:8px">
+    <div id="palette-list">${items.map((item, index) => `<button type="button" class="${index === state.paletteIndex ? "active" : ""}" data-act="command" data-run="${esc(item.run)}">${esc(item.label)}</button>`).join("")}</div>
+  </div></div>`;
+  const input = document.getElementById("palette-q");
+  if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+}
+function runCommand(run) {
+  state.palette = false;
+  state.paletteQ = "";
+  document.getElementById("modal").innerHTML = "";
+  if (run === "new") openNew();
+  else setPage(run);
+}
+
+document.getElementById("open-palette").onclick = () => { state.palette = true; state.modal = false; state.paletteQ = ""; state.paletteIndex = 0; renderPalette(); };
+document.getElementById("open-notes").onclick = () => { state.showNotes = !state.showNotes; paintNotes(); };
+document.body.addEventListener("click", async (event) => {
+  const el = event.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === "goto") return setPage(el.dataset.page);
+  if (act === "new-project") return openNew();
+  if (act === "close-modal" && event.target === el) { state.modal = false; renderModal(); return; }
+  if (act === "close-palette" && event.target === el) { state.palette = false; renderPalette(); return; }
+  if (act === "command") return runCommand(el.dataset.run);
+  if (act === "reload-home") return loadHome();
+  if (act === "reload-projects") return loadProjects();
+  if (act === "reload-models") return loadModels();
+  if (act === "reload-settings") return loadSettings();
+  if (act === "reload-agents") return loadAgents();
+  if (act === "duplicate") {
+    try { await api(`/api/projects/${el.dataset.id}/duplicate`, { method: "POST" }); notify("Project duplicated"); await loadProjects(); }
+    catch (error) { notify(error.message, "error"); }
+  }
+  if (act === "backup") {
+    try { const backup = await api(`/api/projects/${el.dataset.id}/backup`, { method: "POST" }); notify(`Backup saved: ${backup.file}`); }
+    catch (error) { notify(error.message, "error"); }
+  }
+  if (act === "delete") {
+    if (!confirm(`Delete “${el.dataset.name}” and its files?`)) return;
+    try { await api(`/api/projects/${el.dataset.id}`, { method: "DELETE" }); notify("Project deleted"); await loadProjects(); if (state.page === "home") loadHome(); }
+    catch (error) { notify(error.message, "error"); }
+  }
+  if (act === "run-queued") {
+    for (const task of state.agents.tasks.filter((item) => item.status === "queued" && item.model !== "browser-handoff")) {
+      try { await api(`/api/tasks/${task.id}/start`, { method: "POST" }); notify(`Started “${task.title}”`); }
+      catch (error) { notify(error.message, "error"); }
+    }
+    await refreshTasks();
+  }
+  if (act === "start-task") {
+    const task = state.agents.tasks.find((item) => item.id === el.dataset.id);
+    try { await api(`/api/tasks/${el.dataset.id}/start`, { method: "POST" }); notify(`Started “${task?.title || "task"}”`); await refreshTasks(); }
+    catch (error) { notify(error.message, "error"); }
+  }
+  if (act === "copy-handoff") {
+    try {
+      const { text } = await api(`/api/tasks/${el.dataset.id}/handoff`);
+      if (!confirm("This handoff includes the project brief, task, and filtered text files. If you paste it into a browser AI, that service may receive the code. Continue?")) return;
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); notify("Handoff context copied. Paste it into an AI tab in Chrome."); }
+      else window.prompt("Copy this handoff context into an AI tab in Chrome", text);
+    } catch (error) { notify(error.message, "error"); }
+  }
+  if (act === "save-response") {
+    try {
+      await api(`/api/tasks/${el.dataset.id}/handoff-response`, { method: "POST", body: JSON.stringify({ response: state.agents.drafts[el.dataset.id] || "" }) });
+      state.agents.drafts[el.dataset.id] = "";
+      notify("Other AI response saved for review");
+      await refreshTasks();
+    } catch (error) { notify(error.message, "error"); }
+  }
+  if (act === "download-task") {
+    const task = state.agents.tasks.find((item) => item.id === el.dataset.id);
+    if (!task) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([task.output], { type: "text/plain;charset=utf-8" }));
+    link.download = `${task.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "task"}.patch.txt`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+  if (act === "apply-task") {
+    const task = state.agents.tasks.find((item) => item.id === el.dataset.id);
+    const project = state.agents.projects.find((item) => item.id === state.agents.projectId);
+    if (!confirm(`Apply the reviewed patch for “${task?.title || "task"}” to ${project?.workspace_path || project?.path || "the project"}? A backup of changed files will be created first.`)) return;
+    try {
+      const result = await api(`/api/tasks/${el.dataset.id}/apply`, { method: "POST", body: JSON.stringify({ confirm: true }) });
+      notify(`Patch applied to ${result.files.length} file(s). Backup saved at ${result.backup}`);
+      await refreshTasks();
+    } catch (error) { notify(error.message, "error"); }
+  }
+});
+document.body.addEventListener("input", (event) => {
+  const target = event.target;
+  if (target.id === "palette-q") {
+    state.paletteQ = target.value;
+    state.paletteIndex = 0;
+    const list = document.getElementById("palette-list");
+    if (list) list.innerHTML = commands().map((item, index) => `<button type="button" class="${index === 0 ? "active" : ""}" data-act="command" data-run="${esc(item.run)}">${esc(item.label)}</button>`).join("");
+  }
+  if (target.id === "project-q") { state.projects.q = target.value; loadProjects(); }
+  if (target.id === "task-title") state.agents.title = target.value;
+  if (target.id === "task-instructions") state.agents.instructions = target.value;
+  if (target.id === "task-model") state.agents.model = target.value;
+  if (target.dataset.draft) {
+    state.agents.drafts[target.dataset.draft] = target.value;
+    const button = target.parentElement?.querySelector("[data-act='save-response']");
+    if (button) button.disabled = !target.value.trim();
+  }
+  if (target.id === "new-name") { state.draft.name = target.value; const submit = document.querySelector("#new-project button[type=submit]"); if (submit) submit.disabled = !target.value.trim(); }
+  if (target.id === "new-kind") state.draft.kind = target.value;
+  if (target.id === "new-desc") state.draft.description = target.value;
+  if (target.id === "new-folder") state.draft.folder = target.value;
+});
+document.body.addEventListener("change", (event) => {
+  if (event.target.id === "agent-project") { state.agents.projectId = event.target.value; refreshTasks(); }
+  if (event.target.name === "profile") {
+    api("/api/settings/profile", { method: "PUT", body: JSON.stringify({ value: event.target.value }) })
+      .then(() => { notify(`Profile set to ${event.target.value}`); return loadSettings(); })
+      .catch((error) => notify(error.message, "error"));
+  }
+});
+document.body.addEventListener("submit", async (event) => {
+  const form = event.target;
+  if (form.id === "new-project") {
+    event.preventDefault();
+    try {
+      const project = await api("/api/projects", { method: "POST", body: JSON.stringify({ name: state.draft.name, kind: state.draft.kind, description: state.draft.description, workspace_path: state.draft.folder }) });
+      notify(`Created “${project.name}”`);
+      state.modal = false;
+      renderModal();
+      if (state.page === "projects") loadProjects();
+      if (state.page === "home") loadHome();
+      if (state.page === "agents") loadAgents();
+    } catch (error) { state.draft.error = error.message; renderModal(); }
+  }
+  if (form.id === "task-form") {
+    event.preventDefault();
+    if (!state.agents.projectId) return;
+    try {
+      await api(`/api/projects/${state.agents.projectId}/tasks`, { method: "POST", body: JSON.stringify({ title: state.agents.title, instructions: state.agents.instructions, model: state.agents.model }) });
+      state.agents.title = "";
+      state.agents.instructions = "";
+      notify("Task added to the project queue");
+      await refreshTasks();
+    } catch (error) { notify(error.message, "error"); }
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    state.palette = !state.palette;
+    state.modal = false;
+    if (!state.palette) document.getElementById("modal").innerHTML = "";
+    else { state.paletteQ = ""; state.paletteIndex = 0; renderPalette(); }
+  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "n") {
+    event.preventDefault();
+    openNew();
+  } else if (event.key === "Escape") {
+    state.palette = false; state.modal = false; state.showNotes = false;
+    document.getElementById("modal").innerHTML = "";
+    paintNotes();
+  } else if (event.key === "Enter" && state.palette && document.activeElement?.id === "palette-q") {
+    const first = commands()[0];
+    if (first) { event.preventDefault(); runCommand(first.run); }
+  }
+});
+
+paintNav();
+paintNotes();
+setPage("home");
+</script>
+</body>
+</html>
